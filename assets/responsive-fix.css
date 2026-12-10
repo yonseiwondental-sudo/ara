@@ -992,3 +992,8 @@ html.is-locked .qk{visibility:hidden}
   .notice{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 }
 @media (prefers-reduced-motion:reduce){.qk__btn,.qk__top{transition:none}}
+
+/* 넷리파이 무료 배지(Powered by Netlify)가 모바일 하단 퀵메뉴를 가리지 않도록 퀵메뉴 위 왼쪽으로 옮김 (배지는 숨기지 않음) */
+@media (max-width:1023px){
+  #nl-badge-frame{bottom:calc(60px + env(safe-area-inset-bottom))!important;right:auto!important;left:0!important}
+}
