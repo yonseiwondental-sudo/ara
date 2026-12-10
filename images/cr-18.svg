@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 44" width="280" height="44" role="img" aria-labelledby="cr18-title cr18-desc">
+  <title id="cr18-title">아라한의원</title>
+  <desc id="cr18-desc">열린 문을 닮은 아치 기호와 아라한의원 글자. 시연용 오리지널 로고 샘플이며 공식 로고가 아닙니다.</desc>
+  <g fill="none" stroke="#F4EFE6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 기호: 열린 문(아치) + 안쪽 점 -->
+    <path d="M3 40V17A12 12 0 0 1 27 17V40"/>
+    <circle cx="15" cy="28" r="1.6" fill="#F4EFE6"/>
+    <!-- 아 -->
+    <g transform="translate(48 0)"><circle cx="12" cy="21" r="9"/><path d="M31 3V39M31 21H38"/></g>
+    <!-- 라 -->
+    <g transform="translate(94 0)"><path d="M4 7H21V21H4V35H21"/><path d="M32 3V39M32 21H39"/></g>
+    <!-- 한 -->
+    <g transform="translate(140 0)"><path d="M10 3H20M5 9.5H25"/><circle cx="15" cy="16.5" r="4.5"/><path d="M32 3V24M32 13H39"/><path d="M7 30V39H33"/></g>
+    <!-- 의 -->
+    <g transform="translate(186 0)"><circle cx="13" cy="13" r="8"/><path d="M4 32H24"/><path d="M32 3V39"/></g>
+    <!-- 원 -->
+    <g transform="translate(232 0)"><circle cx="13" cy="10.5" r="6.5"/><path d="M4 21.5H22M13 21.5V26.5"/><path d="M33 3V28M33 13H26"/><path d="M7 32V39H33"/></g>
+  </g>
+</svg>
