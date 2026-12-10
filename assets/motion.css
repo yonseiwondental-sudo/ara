@@ -1,0 +1,204 @@
+/* =====================================================================
+   아라한의원 — 에디토리얼 스크롤 모션 레이어
+   · html.m-on 일 때만 숨김 상태가 생긴다 (JS 실패·reduced-motion → 처음부터 전부 보임)
+   · 애니메이션 속성: transform / opacity / clip-path 만 사용 (FAQ 아코디언 grid-template-rows 예외)
+   ===================================================================== */
+:root{
+  --m-ease:cubic-bezier(.22,1,.36,1);      /* 텍스트·요소 리빌 */
+  --m-ease-img:cubic-bezier(.16,1,.3,1);   /* 이미지 커튼·스케일 */
+  --m-text:750ms; --m-img:950ms; --m-rule:700ms;
+  --m-rise:16px;
+  --m-hover:380ms;                         /* 호버·버튼 */
+  --m-depth:450ms;                         /* 깊이감 레이어 */                          /* 페이드 상승 거리 (40px 미만) */
+}
+/* sticky 보호: 가로 넘침은 clip 으로만 */
+html,body{overflow-x:clip}
+
+/* ---------- 1) 라인 마스크 리빌 ---------- */
+.m-line{display:block;overflow:clip;overflow-clip-margin:.35em;padding-bottom:.04em;margin-bottom:-.04em}
+.m-line__in{display:block}
+html.m-on [data-m=line] .m-line__in{
+  transition:transform var(--m-text) var(--m-ease) calc(var(--d,0ms) + var(--ld,0ms)),
+             opacity var(--m-text) var(--m-ease) calc(var(--d,0ms) + var(--ld,0ms))}
+html.m-on [data-m=line]:not(.is-in) .m-line__in{transform:translate3d(0,105%,0);opacity:0}
+.m-done .m-line{overflow:visible}
+
+/* ---------- 2) 페이드 (짧은 상승) ---------- */
+html.m-on [data-m=fade]{transition:opacity var(--m-text) var(--m-ease) var(--d,0ms),transform var(--m-text) var(--m-ease) var(--d,0ms)}
+html.m-on [data-m=fade]:not(.is-in){opacity:0;transform:translate3d(0,var(--m-rise),0)}
+html.m-on [data-m=still]{transition:opacity var(--m-text) var(--m-ease) var(--d,0ms)}
+html.m-on [data-m=still]:not(.is-in){opacity:0}
+
+/* ---------- 3) 이미지 커튼 + 스케일 ---------- */
+html.m-on [data-m=curtain]{clip-path:inset(0 0 0 0);
+  transition:clip-path var(--m-img) var(--m-ease-img) var(--d,0ms)}
+html.m-on [data-m=curtain]:not(.is-in){clip-path:inset(12% 0 0 0)}
+html.m-on [data-m=curtain].m-done{clip-path:none}
+html.m-on .m-scale{transition:transform var(--m-img) var(--m-ease-img) var(--d,0ms)}
+html.m-on [data-m=curtain]:not(.is-in) .m-scale,
+html.m-on [data-m=curtain].m-scale:not(.is-in){transform:scale(1.08)}
+.doc .m-scale{transform-origin:50% 0}          /* 인물: 얼굴 상단 기준 */
+
+/* ---------- 4) 헤어라인 드로잉 (좌→우) ---------- */
+html.m-on [data-m=rule]{position:relative;border-top-color:transparent!important}
+html.m-on [data-m=rule]::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--walnut);
+  transform:scaleX(0);transform-origin:left center;transition:transform var(--m-rule) var(--m-ease) var(--d,0ms);pointer-events:none}
+html.m-on [data-m=rule].is-in::before{transform:scaleX(1)}
+
+/* ---------- S04 카드 호버: 박스는 고정, 이미지만 묵직하게 ---------- */
+@media (hover:hover){
+  .tile:hover .tile__media > img,
+  .tile:hover .tile__media > .slot:not([data-cr-demo]),
+  .tile:hover .tile__media > .slot[data-cr-demo] > img,
+  html.m-on .tile:hover .tile__media .m-scale{transform:scale(1.035);transition:transform 600ms var(--m-ease-img) 0ms}
+  .tile:hover .tile__arrow{transform:translate3d(4px,0,0)}
+}
+.tile:focus-visible .tile__arrow{transform:translate3d(4px,0,0)}
+
+/* ---------- S01 히어로: PC 미세 침강 ---------- */
+@media (width>=1024px){
+  .s01__media{inset:-24px 0 0 0;will-change:transform}
+}
+
+/* ---------- S05 진료 항목: 번호 활성 + PC 스티키 이미지 ---------- */
+html.m-on .items .item:not(.item--figs) .item__no{transition:opacity 500ms var(--m-ease) var(--d,0ms)}
+html.m-on .items .item:not(.item--figs):not(.is-in) .item__no{opacity:0}
+@media (width>=1024px){
+  html.m-on .items .item.is-in .item__no{opacity:.38;transition-delay:0ms}
+  html.m-on .items .item.is-in.is-current .item__no{opacity:1}
+  .items{align-items:start}
+  .items>.item.item--figs{position:sticky;top:104px;align-self:start;display:grid!important;grid-template-columns:minmax(0,1fr);
+    grid-row:1/span 7!important;gap:0;padding-top:16px;justify-content:stretch}
+  .item--figs>figure{grid-area:1/1;opacity:0;transition:opacity 700ms var(--m-ease)}
+  .item--figs>figure.is-active{opacity:1}
+  .item--figs>figure:first-child:not(.is-active):not(.is-off){opacity:1}
+}
+
+/* ---------- S06 이용 절차: 세로 진행선 ---------- */
+.steps{position:relative;--sp:1}
+.steps::before,.steps::after{content:"";position:absolute;top:0;bottom:0;left:58px;width:1px;pointer-events:none}
+.steps::before{background:rgba(59,42,32,.14)}
+.steps::after{background:var(--clay);transform-origin:50% 0;transform:scaleY(var(--sp))}
+@media (width<=1023px){.steps::before,.steps::after{left:44px}}
+html.m-on .steps{--sp:0}
+html.m-on .steps.is-in{--sp:1}
+@media (width<=1023px){html.m-on .steps::after{transition:transform 1200ms var(--m-ease) 200ms}}
+@media (width>=1024px){
+  html.m-on .steps.is-in{--sp:var(--sp-live,0)}
+  html.m-on .steps li > *{opacity:.45;transition:opacity 500ms var(--m-ease)}
+  html.m-on .steps li.is-reached > *{opacity:1}
+  .s06__fig{position:sticky;top:104px;align-self:start}
+}
+
+/* ---------- S07 시네마틱 스크럽 ---------- */
+@media (width>=640px){ .s07__cut img{will-change:transform} }
+
+/* ---------- S11 FAQ 아코디언 ---------- */
+.faq__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows 350ms var(--m-ease)}
+.faq__in{overflow:hidden;min-height:0}
+.faq details.is-open .faq__a{grid-template-rows:1fr}
+
+/* ---------- 접근성: 동작 줄이기 → 전부 즉시 노출 ---------- */
+@media (prefers-reduced-motion:reduce){
+  [data-m],.m-scale,.m-line__in{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
+  [data-m=rule]::before{display:none}
+  .steps::after{transform:none!important;transition:none!important}
+  .steps li>*{opacity:1!important}
+  .s01__media,.s07__cut img{transform:none!important}
+  .faq__a{transition:none}
+}
+/* 동작 줄이기 + PC: 스티키 교차 대신 기존 3장 정적 컬럼 */
+@media (prefers-reduced-motion:reduce) and (width>=1024px){
+  .items>.item.item--figs{position:static;display:flex!important;flex-direction:column;justify-content:space-between;gap:16px}
+  .item--figs>figure{opacity:1!important}
+  .s06__fig{position:static}
+}
+
+
+/* =====================================================================
+   v2 — 에이전시급 인터랙션 시스템
+   ===================================================================== */
+
+/* ---------- ② 스마트 변신 헤더 ---------- */
+.header{position:fixed;top:0;left:0;right:0;
+  transition:background-color 350ms var(--m-ease),border-color 350ms var(--m-ease)}
+.s01{box-sizing:content-box;padding-top:var(--hh)}         /* 헤더 아래까지 히어로가 열림 (하단 레이아웃은 그대로) */
+.s01::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(28,19,14,.38),rgba(28,19,14,0))}
+@media (width<=639px){.s01__media .vctl{top:calc(var(--hh) + 12px)}}
+.brand{position:relative}
+.brand::after{content:"";position:absolute;left:0;top:50%;height:26px;width:calc(26px * 280 / 44);transform:translateY(-50%);
+  background:#F4EFE6;-webkit-mask:url(../images/cr-17.svg) left center/contain no-repeat;mask:url(../images/cr-17.svg) left center/contain no-repeat;
+  opacity:0;pointer-events:none;transition:opacity 350ms var(--m-ease)}
+@media (width<=639px){.brand::after{height:24px;width:calc(24px * 280 / 44)}}
+.brand__logo{transition:opacity 350ms var(--m-ease)}
+.gnb a,.header__cta,.menu-toggle{transition:color 350ms var(--m-ease),background-color 350ms var(--m-ease),border-color 350ms var(--m-ease)}
+.header.is-top{background-color:transparent;border-bottom-color:transparent}
+.header.is-top .brand__logo{opacity:0}
+.header.is-top .brand::after{opacity:1}
+.header.is-top .gnb a{color:#F4EFE6}
+.header.is-top .header__cta{background:#F4EFE6;color:#3B2A20;border-color:#F4EFE6}
+.header.is-top .header__cta:hover{background:#E1D8CA;border-color:#E1D8CA}
+.header.is-top .menu-toggle{color:#F4EFE6;border-color:rgba(244,239,230,.75)}
+.header.is-top :focus-visible{outline-color:#F4EFE6}
+
+/* ---------- ⑥ 깊이감 레이어 ---------- */
+.page-depth-layer{transition:transform var(--m-depth) var(--m-ease-img)}
+html.is-depth .page-depth-layer{transform:scale(.985)}      /* 닫히면 규칙이 빠져 transform:none → sticky 복구 */
+.drawer-backdrop{background:rgba(59,42,32,.45)}
+.drawer{background-color:#F4EFE6;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;
+  transition:transform 420ms var(--m-ease-img)}
+.depth-dim{position:fixed;inset:0;z-index:45;background:rgba(59,42,32,.45);opacity:0;pointer-events:none;
+  transition:opacity var(--m-depth) var(--m-ease)}
+html.is-menu .depth-dim{opacity:1;pointer-events:auto}
+
+/* ---------- ⑤ 텍스트 롤링 (듀얼 스팬) ---------- */
+.roll{display:inline-grid;overflow:hidden;vertical-align:top}
+.roll__a,.roll__b{grid-area:1/1;transition:transform var(--m-hover) var(--m-ease)}
+.roll__b{transform:translate3d(0,105%,0)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .roll__a,.btn:focus-visible .roll__a,.tile:hover .roll__a,.tile:focus-visible .roll__a{transform:translate3d(0,-105%,0)}
+  .btn:hover .roll__b,.btn:focus-visible .roll__b,.tile:hover .roll__b,.tile:focus-visible .roll__b{transform:translate3d(0,0,0)}
+  .is-mag{transition:translate 500ms var(--m-ease),background-color .3s var(--m-ease),color .3s var(--m-ease),border-color .3s var(--m-ease)}
+}
+
+/* ---------- ⑦ 화보 전용 커스텀 커서 ---------- */
+.mcursor{position:fixed;left:0;top:0;z-index:60;width:52px;height:52px;margin:-26px 0 0 -26px;pointer-events:none}
+.mcursor__in{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;
+  background:#3B2A20;color:#F4EFE6;font:600 11px/1 var(--sans);letter-spacing:.14em;
+  opacity:0;transform:scale(.6);transition:opacity 120ms linear,transform 120ms var(--m-ease)}
+.mcursor.is-show .mcursor__in{opacity:1;transform:scale(1);transition:opacity var(--m-hover) var(--m-ease),transform var(--m-hover) var(--m-ease)}
+.mcursor__in[data-k="↗"]{font-size:18px;letter-spacing:0}
+html.c-on .c-zone{cursor:none}
+html.c-on .c-zone :is(button,a.btn,.mapslot__bar,.mapslot__bar *){cursor:pointer}
+
+/* ---------- ④ S05 리스트 호버 이미지 스위칭 (PC) ---------- */
+@media (width>=1024px){
+  html.m-on .items.is-pc .item:not(.item--figs){transition:opacity 450ms var(--m-ease)}
+  html.m-on .items.is-pc .item:not(.item--figs):focus{outline:none}
+  html.m-on .items.is-pc .item:not(.item--figs):focus-visible{outline:2px solid var(--clay);outline-offset:4px}
+  html.m-on .items.is-pc.is-hovering .item:not(.item--figs):not(.is-current){opacity:.55}
+  html.m-on .items.is-pc .item h3{transition:color 450ms var(--m-ease)}
+  html.m-on .items.is-pc.is-hovering .item.is-current h3{color:var(--clay)}
+  html.m-on .items.is-pc.is-hovering .item.is-current .item__no{opacity:1}
+  html.m-on .items.is-pc .item--figs>figure{transition:opacity 450ms var(--m-ease)}
+  html.m-on .items.is-pc .item--figs>figure figcaption{display:none}
+  html.m-on .items.is-pc .item--figs .m-frame{position:relative;overflow:hidden;aspect-ratio:4/3!important;width:100%;padding:0!important}
+  html.m-on .items.is-pc .item--figs .m-frame img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto!important;object-fit:cover}
+  html.m-on .items.is-pc .item--figs .m-frame img{transform:scale(1.04);transition:transform 450ms var(--m-ease-img)}
+  html.m-on .items.is-pc .item--figs>figure.is-active .m-frame img{transform:scale(1)}
+  .figs__cap{grid-area:2/1;margin-top:12px;font-size:14px;line-height:1.5;color:var(--walnut);transition:opacity 220ms var(--m-ease)}
+  .figs__cap b{font:600 14px/1 var(--serif);color:var(--clay);margin-right:10px}
+  .figs__cap.is-swap{opacity:0}
+}
+@media (width<=1023px){.m-extra,.figs__cap{display:none!important}}
+
+/* ---------- 동작 줄이기: v2 기능 전부 끔 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .page-depth-layer,html.is-depth .page-depth-layer{transform:none!important;transition:none!important}
+  .roll__b{display:none}.roll__a{transform:none!important}
+  .is-mag{translate:none!important}
+  .mcursor{display:none!important}
+  .header,.header *,.brand::after{transition:none!important}
+  .m-extra,.figs__cap{display:none!important}
+}
